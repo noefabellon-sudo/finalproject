@@ -1,0 +1,58 @@
+
+<a href="{% url 'dashboard' %}">Back</a>
+
+
+
+<h1>Compliance</h1>
+
+    <form method="get" style="margin-bottom: 20px;">
+        <label for="frequency">Filter by Frequency:</label>
+        <select name="frequency" id="frequency">
+            <option value="">All</option>
+            {% for code, label in frequency_choices %}
+                <option value="{{ code }}" {% if selected_frequency == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="search">Search Activity:</label>
+        <input type="text" name="search" id="search" value="{{ search|default:'' }}">
+
+        <button type="submit">Filter</button>
+        <a href="{% url 'compliance_list' %}">Reset</a>
+    </form>
+
+    <a href="{% url 'compliance_create' %}">Add New Compliance</a>
+
+    <table border="1" cellpadding="5" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Number</th>
+                <th>Activity</th>
+                <th>Frequency</th>
+                <th>Target Date</th>
+                <th>Action Taken</th>
+                <th>Recipients</th>
+                <th>Actions</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr class="{% if item.target_date < today %}overdue{% elif item.target_date <= today|add:due_soon_days %}due-soon{% endif %}">
+                <td>{{ item.compliance_number }}</td>
+                <td>{{ item.activity }}</td>
+                <td>{{ item.frequency }}</td>
+                <td>{{ item.target_date }}</td>
+                <td>{{ item.action_taken }}</td>
+                <td>{{ item.recipients }}</td>
+                <td>{{ item.status }}</td>
+                <td>
+                    <a href="{% url 'compliance_update' item.id %}">Edit</a> |
+                    <a href="{% url 'compliance_delete' item.pk %}">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7">No compliance items found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
